@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import { projectConfig } from "@/config/project"
 import { moduleRegistry, type ModuleDefinition } from "@/core/modules/registry"
 import { getSupabaseEnv, hasSupabaseEnv } from "@/core/env"
+import { supabaseRuntimeState } from "@/core/supabase/runtime-policy"
 
 // Route prefixes owned by modules that are DISABLED in this project's
 // config. Blocking here yields a true 404 status (streaming layouts commit
@@ -40,10 +41,18 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return NextResponse.rewrite(new URL("/__module-disabled", request.url))
   }
 
-  // Without Supabase configured the starter still runs (Task 001 features
-  // don't need it), so pass through instead of failing every request.
-  if (!hasSupabaseEnv()) {
-    if (!warnedMissingEnv && process.env.NODE_ENV !== "production") {
+  // Local UI development can run without Supabase, but production must
+  // never silently bypass session validation due to missing configuration.
+  const runtimeState = supabaseRuntimeState(hasSupabaseEnv(), process.env.NODE_ENV)
+  if (runtimeState === "production-unavailable") {
+    console.error("[supabase] Production Supabase configuration is missing or invalid.")
+    return new NextResponse("Service unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    })
+  }
+  if (runtimeState === "development-unconfigured") {
+    if (!warnedMissingEnv) {
       warnedMissingEnv = true
       console.warn(
         "[supabase] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY not set — session refresh disabled.",
