@@ -10,6 +10,30 @@
   - `APP_EMAIL_FROM` (server-only)
   Never add a service-role key — the app does not use one.
 
+## Production configuration safeguard
+
+Production requests fail closed with HTTP 503 if the Supabase URL or publishable
+key is missing or invalid, rather than silently skipping session refresh.
+Provide both `NEXT_PUBLIC_SUPABASE_*` values for every production deployment
+(including deployments built from a preview branch). Local development still
+allows an unconfigured starter for UI work.
+
+## Repository quality gates
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
+
+- `pnpm test`, `pnpm build`, and `pnpm typecheck`
+- `pnpm lint` as a **non-blocking audit** until pre-existing JSX literal
+  violations in placeholder modules are addressed
+- A fresh, local Supabase stack and `pnpm test:db` for RLS and grants
+
+The database job runs against a local container, not the linked Supabase
+project. CI requires no production secrets or service-role keys.
+`.github/dependabot.yml` proposes weekly dependency and GitHub Actions updates.
+
+These checks are separate from the interactive Playwright suite. Run
+`pnpm e2e` against the isolated local Supabase stack for auth, flows and UI.
+
 ## Supabase production config
 
 - `supabase/config.toml`: set `site_url` to the production URL and include
