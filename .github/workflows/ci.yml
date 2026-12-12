@@ -1,0 +1,61 @@
+name: Starter CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starter-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Unit tests, build and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm typecheck
+      # Existing placeholder modules have known JSX-literal lint violations.
+      # Report lint now; make it required after the baseline is resolved.
+      - name: Lint audit (existing baseline)
+        run: pnpm lint
+        continue-on-error: true
+
+  database:
+    name: Local database RLS and grants
+    runs-on: ubuntu-latest
+    env:
+      # Required only to parse config.toml; no outbound email is sent.
+      SMTP_PASS: ci-local-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase and apply migrations
+        run: supabase start
+      - name: Test RLS policies and Data API grants
+        run: pnpm test:db
