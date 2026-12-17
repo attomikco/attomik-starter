@@ -32,6 +32,7 @@
   "include": [
     "next-env.d.ts",
     "ai/**/*.ts",
+    "scripts/project/**/*.ts",
     "e2e/**/*.ts",
     "playwright.config.ts",
     "src/**/*.ts",

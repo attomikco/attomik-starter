@@ -5,9 +5,9 @@
 
 ## NOW
 
-Foundation integration implemented on the review branch. The shared
-verification workflow, isolated Supabase checks, UI audit, production
-safeguard, Dependabot and agent instructions are ready for review.
+Foundation merged in #6. Project creation and offline setup checks are
+implemented as `pnpm project:new` and `pnpm project:doctor`. See
+[the setup guide](NEW_PROJECT.md) for the external service checklist.
 
 ## NEXT
 
@@ -29,7 +29,7 @@ registry — never a second audit table or a module-owned Activity UI.
 
 ### Bootstrap skin / project identity
 Partially implemented. `src/core/workspace/index.ts` seeds `defaultSkin`
-from `projectConfig.skin`. Initial logo assets remain a separate decision.
+from the preset and project-owned hex seeds. Initial logo assets remain a separate decision.
 
 **Problem.** A preset sets the initial skin but does not supply project logos.
 **Likely boundary.** An optional initial-identity block in
@@ -50,7 +50,6 @@ _Nothing blocked._
 
 - Review [PR #1](https://github.com/attomikco/attomik-starter/pull/1)
   separately for the PostgREST 1,000-row limit.
-- Build a project initializer from docs/NEW_PROJECT.md in a separate task.
 - Scope new product features and optional modules separately.
 - Custom React Email auth templates (recorded as "a later concern" in
   CLAUDE.md auth rules until 2026-09-27).

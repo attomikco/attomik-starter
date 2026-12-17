@@ -1,131 +1,101 @@
-# Starting a new project from Attomik Starter
+# Start a client project
 
-One developer should be able to go from nothing to a signed-in, branded
-workspace by following this page top to bottom. Linked docs carry the
-deeper explanations; the complete happy path lives here.
-
-The starter uses **pnpm** (pinned via `packageManager` in `package.json`).
-Never commit a `package-lock.json`.
-
-## 1. Get the code
-
-**Fresh repository** — copy the starter without its history:
+Use a Git checkout of Attomik Starter with Node 24 and pnpm 10.33.0.
+Install with `pnpm install --frozen-lockfile`. Run `pnpm project:new` for
+prompts or supply flags for a repeatable run. Passing any flag turns
+prompts off. `pnpm project:new --help` lists the options.
 
 ```sh
-pnpm dlx degit attomikco/attomik-starter my-app
-cd my-app
+pnpm project:new --name "Café Norte" --slug cafe-norte --dir ../cafe-norte \
+  --locale es-MX --timezone America/Mexico_City \
+  --accent '#14532D' --neutral '#6B7280' \
+  --url https://app.cafenorte.mx --sender auth@mail.cafenorte.mx \
+  --modules overview,settings --feedback
+```
+
+| Input | Rules and defaults |
+| --- | --- |
+| `--name`, `--slug`, `--dir` | Required in flag mode. Use a lowercase slug with digits and hyphens. Choose an empty or new directory outside the starter. Even a hidden file or existing Git repository prevents generation. |
+| `--locale`, `--timezone` | `en` defaults to `America/New_York` and `es-MX` to `America/Mexico_City`. Any valid IANA zone is accepted. |
+| `--accent`, `--neutral` | Hex seeds default to `#2f4fd0` and `#6b7280`. The [branding engine](BRANDING.md) derives light and dark themes. |
+| `--url` | HTTPS origin without a path. Omit to start on `http://localhost:3000`. |
+| `--sender`, `--sender-name` | Public email address and display name. Defaults are `auth@example.invalid` and the project name. Never pass API keys. |
+| `--modules` | Comma-separated. Overview is required for sign-in. Settings is optional and included by default. Customers and Media are placeholders. Analytics and other planned modules are unavailable. |
+| `--feedback` | Opt in to the feedback widget and inbox. Requires Settings. Its migrations ship with the starter. The palette and themes are built in. Notifications are unavailable. |
+
+## What gets written
+
+Start from a clean checkout for a reproducible result. The generator copies
+allowlisted Git-tracked working files, including the lockfile, hooks, CI, agent
+instructions, reference materials, migrations and tests. It excludes history,
+installed packages, builds, test results, environment files and Supabase link
+state. It creates a fresh `.env.example` and assigns a random suffix to the
+local Supabase ID. Nothing is provisioned or pushed.
+
+- `src/config/project.ts` owns public identity, locale, time zone, brand
+  seeds, modules and features. `package.json` uses the slug.
+- `attomik.json` records the source commit, version, tracked modification
+  status, initial enabled modules and local ID. It is an upgrade reference.
+  Runtime flags continue to come from project configuration.
+- `docs/context.md` starts from `ai/templates/context.md`. Fill in its
+  TODOs. `SETUP.md` is the client checklist.
+- `supabase/config.toml` and generated auth HTML use the chosen sender,
+  URL, language and brand. After changing name, locale or colour seeds, run
+  `pnpm build:auth-emails`. If it reports a subject or path mismatch,
+  update the indicated TOML section and rerun. Never edit generated HTML.
+
+## Check the generated project
+
+```sh
+cd ../cafe-norte
 git init
-git add -A && git commit -m "chore: import Attomik Starter"
-pnpm install
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+pnpm project:doctor
 ```
 
-**Directory that already contains `.git`** — you created the destination
-repo first (empty on the remote) and cloned it locally:
+The first doctor run should fail until setup is complete. It reads `.env`,
+then `.env.local`, then shell variables with highest priority. It checks
+configuration, module dependencies, key formats, SMTP and redirect settings,
+and compares the auth email with a fresh render. If a local CLI link exists,
+it compares standard hosted Supabase URLs with the linked project ref. It prints setting names
+without credential values. `FAIL` exits nonzero, `WARN` flags a review item,
+and `LIVE` lists checks that require external access. Running the doctor in
+the starter itself flags its intentional defaults. It makes no network calls.
 
-```sh
-cd my-app                                        # contains .git, nothing else
-pnpm dlx degit attomikco/attomik-starter . --force
-git add -A && git commit -m "chore: import Attomik Starter"
-pnpm install
-```
+## Connect services
 
-`--force` is required because degit refuses a non-empty directory — the
-`.git` folder counts as content. It copies the starter's files and leaves
-your `.git` untouched.
+1. **Supabase** — create the client project. Add `NEXT_PUBLIC_SUPABASE_URL`
+   and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to `.env.local`. Use a public
+   key, never a service-role key. Keep the generated `project_id` local.
+   Run `supabase link --project-ref YOUR_REF` separately. Check the linked
+   target and review migration files before running `supabase db push`.
+   Verify RLS and grants. Once versions agree, `git config hooks.checkMigrations true`
+   enables the optional pre-push comparison.
+2. **Auth** — set the final `appUrl` and matching `auth.site_url`.
+   Include that origin and localhost with `/**` in `additional_redirect_urls`.
+   Keep signups enabled, confirmations off and the 900-second magic-link
+   expiry. Review any additional preview redirects before allowing them.
+3. **Resend** — verify SPF/DKIM for the sending domain. Match `senderName` and
+   `senderEmail` to SMTP `sender_name` and `admin_email`. Set `APP_EMAIL_FROM`
+   to `Name <address>` and `RESEND_API_KEY` to a sending-only key for the app.
+   Use a separate sending-only key for Supabase Auth. Keep SMTP on
+   `smtp.resend.com` port 465 with user `resend` and `pass = "env(SMTP_PASS)"`.
+   Inject `SMTP_PASS` through a secret manager only for `supabase config push`
+   after reviewing the linked project. Never commit keys.
+4. **Verify** — rerun `pnpm project:doctor`. Review and stage the generated
+   files so the secret scan covers them. Run [all three verification suites](../README.md#verification).
+   Start `pnpm dev`. Confirm `/api/health/supabase` returns `{"ok":true}`,
+   request a real magic link, verify its sender and callback, and check the
+   first owner's workspace, activity, branding and team invitation when enabled.
+5. **Vercel** — import the new repository and configure Production and Preview
+   with the same four app variables. Check allowed callback origins and apply
+   migrations before deploying. Follow [deployment checks](DEPLOYMENT.md)
+   against the deployed domain. The doctor cannot confirm DNS, credentials,
+   delivery, database state or live connectivity.
 
-✓ `pnpm build` passes.
 
-## 2. First login checklist
-
-Follow in order; each step ends with a check.
-
-1. **Rename the app**: `src/config/project.ts` → `name`. This is the
-   workspace name and browser title until Appearance is configured.
-   ✓ Grep for "Attomik Starter" outside docs if the project must not show it.
-   Set `locale` in the same file (`en` or `es-MX`) — the project default
-   that seeds new workspaces and is the last fallback behind each user's
-   own choice (account menu) and the workspace default (Settings →
-   General) — docs/I18N.md. ✓ The sign-in
-   screen renders in that language on a fresh deployment.
-   Set `timeZone` (IANA) — the default zone new workspaces start on;
-   admins change it on Settings → General.
-   Optionally set `skin`: the starter ships the generic `base` preset; a
-   project with its own brand adds a preset to `src/core/branding/skins.ts`
-   (seeded from two brand hexes, docs/BRANDING.md) and points `skin` at it
-   so first paint and every new workspace start branded.
-
-2. **Create the Supabase project** (dashboard or MCP). Note the project
-   ref (the subdomain of the project URL).
-
-3. **Environment**: `cp .env.example .env.local`, then fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL` — the project URL
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the current
-     `sb_publishable_...` key from Settings → API Keys. Verification also
-     accepts local stacks that supply a legacy anon JWT.
-
-   `.env.local` is git-ignored — real values never get committed.
-
-4. **Link the Supabase CLI** and point config at your project:
-   ```sh
-   supabase link --project-ref <ref>
-   ```
-   Set `project_id` in `supabase/config.toml` to the same ref (the value
-   in the repo is the canonical starter's own dev project).
-
-5. **Apply core migrations** — everything in `supabase/migrations/`:
-   ```sh
-   supabase db push
-   ```
-   (or the Supabase MCP `apply_migration` per file, in filename order).
-   ✓ Tables exist; advisors show no RLS-disabled errors.
-   ✓ On a fresh local stack (`supabase start`), `pnpm test:db` passes: every
-   table has explicit Data API grants (docs/SUPABASE.md, Table grants).
-
-   Once local and remote migration versions match, optionally run
-   `git config hooks.checkMigrations true` to turn on the pre-push guard
-   that refuses a push while a migration is unapplied (docs/SUPABASE.md).
-
-6. **Resend credentials**: verify the project's sending domain in Resend,
-   then create **two sending-only API keys** restricted to it:
-   - one for Supabase auth email (used in the next step, never stored)
-   - one in `.env.local` as `RESEND_API_KEY`, with `APP_EMAIL_FROM` set to
-     the sender for invitation email (e.g. `App <auth@mail.yourdomain>`)
-
-   Update `admin_email` / `sender_name` in `supabase/config.toml` to the
-   project's identity. Details: docs/AUTH.md.
-
-7. **Push auth config as code** (SMTP password passed at push time only):
-   ```sh
-   SMTP_PASS=<auth-sending-key> supabase config push
-   ```
-   The committed config already allows local login — `site_url` is
-   `http://localhost:3000` out of the box. Production URLs are added at
-   deployment (docs/DEPLOYMENT.md), never committed here.
-
-8. **Start the app**: `pnpm dev`.
-   ✓ `GET http://localhost:3000/api/health/supabase` returns `{"ok":true}`.
-
-9. **Request a magic link** at `/login` with your own address.
-   ✓ The email arrives from YOUR sender, not
-   `noreply@mail.app.supabase.io`. (Check spam the first time.)
-
-10. **Verify workspace bootstrap**: open the link.
-    ✓ You land on Overview; Settings → Team shows you as owner;
-    Settings → Activity shows the workspace-created event.
-
-## 3. After first login
-
-- **Appearance**: Settings → Appearance — accent, fonts, logos, radii,
-  default theme. ✓ Reload: branding renders on first paint (docs/BRANDING.md).
-- **Modules**: enable flags in `src/config/project.ts`, then install each
-  enabled module's backend with `pnpm enable-module <id>` and apply the
-  staged migrations (docs/MODULES.md).
-  ✓ Disabled modules appear nowhere; their routes 404.
-- **Team**: invite from Settings → Team. ✓ Invitation email arrives and
-  acceptance joins the right workspace (docs/TEAM.md).
-- **Deploy**: docs/DEPLOYMENT.md.
-
-## 4. Localhost troubleshooting
+## Localhost troubleshooting
 
 ### HTTP 431 during auth
 
@@ -140,18 +110,8 @@ Recovery:
 - clear cookies/site data for `localhost`, or
 - use a clean browser profile / incognito window.
 
-Prevention: give active local projects distinct dev ports so their
-cookies stay isolated. The canonical starter stays on 3000; a cloned
-project may intentionally change its `dev` script:
-
-| Project | Port |
-| --- | --- |
-| Project A | 3000 |
-| Project B | 3010 |
-| Project C | 3020 |
-
-(Keep `site_url`/redirects and the health-check URL in sync with the port
-you choose.)
+Cookies are scoped to the host. Different ports on localhost still share
+cookies. Use distinct browser profiles for concurrent projects.
 
 ### "Something went wrong" on the very first page load after login
 
@@ -165,12 +125,12 @@ works on reload, it is missing the race-safe bootstrap — port
 `src/core/workspace/bootstrap.ts` and `src/app/error.tsx` from the
 current starter.
 
-## 5. The first Claude Code prompt
+## First Codex or Claude Code prompt
 
 Paste this as the first prompt when starting product work on the clone:
 
 ```
-Read, in this order: CLAUDE.md, README.md, docs/ARCHITECTURE.md,
+Read AGENTS.md, CLAUDE.md, README.md, docs/context.md, docs/ARCHITECTURE.md,
 docs/MODULES.md, and the detailed docs relevant to what follows
 (DATA, TEAM, AUDIT, BRANDING, AUTH, SUPABASE, SHELL). Review
 design-reference/ — it is the read-only visual source of truth.

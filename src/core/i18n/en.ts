@@ -1,3 +1,4 @@
+import { projectConfig } from "../../config/project.ts"
 import { countOf } from "./pluralize.ts"
 import type { ShellCopy } from "./copy"
 
@@ -240,7 +241,7 @@ export const en: ShellCopy = {
       resend: "Resend link",
       resendIn: (seconds) => `Resend in ${seconds}s`,
       tipSpam: "Check spam — the sender is",
-      tipSender: "auth@email.attomik.co",
+      tipSender: projectConfig.senderEmail,
       tipFilters: "Corporate filters can hold it for a minute or two",
       tipDevice: "Open the link on this device, or it will not carry the session",
       useAnother: "Use another address",

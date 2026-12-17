@@ -7,6 +7,7 @@ import { useState } from "react"
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/core/i18n"
 import { saveUserLocale } from "@/core/i18n/actions"
 import { useCopy } from "@/core/i18n/client"
+import { isModuleEnabled } from "@/core/modules"
 import { Listbox } from "@/ui/forms/select"
 import { emailInitials } from "@/core/auth/email-validation"
 import { nameInitials } from "@/ui/initials"
@@ -77,7 +78,9 @@ export function AccountPanel({ account, openPalette, openKeys }: { account: Shel
         </div>
       </div>
       <div style={{ padding: 8 }}>
-        <AccountRow icon="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" label={copy.account.profile} onPick={openProfile} />
+        {isModuleEnabled("settings") && (
+          <AccountRow icon="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" label={copy.account.profile} onPick={openProfile} />
+        )}
         <AccountRow icon="M9 3h6v6H9zM3 9h6v6H3zM15 9h6v6h-6zM9 15h6v6H9z" label={copy.account.commandPalette} hint="⌘K" onPick={openPalette} />
         <AccountRow icon="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10" label={copy.account.keyboardShortcuts} hint="⌘/" onPick={openKeys} />
       </div>

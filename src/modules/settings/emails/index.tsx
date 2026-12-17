@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { projectConfig } from "@/config/project"
-import { emailBrand, rowToSkinInput, skins } from "@/core/branding"
+import { emailBrand, rowToSkinInput, defaultSkin as projectSkin } from "@/core/branding"
 import { emailPalettes, emailTemplates, renderTemplate, type EmailContext } from "@/core/email"
 import { getAppEmailFrom } from "@/core/env"
 import { pickLocale, resolveCopy } from "@/core/i18n"
@@ -41,7 +41,6 @@ export default async function EmailsModule() {
     }),
   }
 
-  const projectSkin = skins[projectConfig.skin]
   const projectCtx: EmailContext = {
     locale: projectConfig.locale,
     brandName: projectConfig.name,

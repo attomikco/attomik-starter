@@ -12,14 +12,28 @@ RLS, storage) · Resend (email) · Vercel.
 - Workspaces with owner/admin/member/viewer roles, invitations, and an
   append-only audit trail (Settings → Activity)
 - A brandable OKLCH skin engine: per-workspace colors, type, logos, radii,
-  light/dark/system — edited live in Settings → Appearance, rendered
+  light/dark/system — edited live in Settings → General, rendered
   server-first
 - A registry-driven module system: sidebar, palette, and routes all derive
   from `src/config/project.ts` + `src/core/modules/registry.ts`
 - Canonical UI primitives (shell, tables, forms, dialogs, states) ported
   from the design reference in `/design-reference` (read-only inventory)
 
-## Quick start
+## Create a client project
+
+From a Git checkout, run `pnpm install --frozen-lockfile` and then
+`pnpm project:new` for prompts, or use flags for automation.
+
+```sh
+pnpm project:new --name "Café Norte" --slug cafe-norte --dir ../cafe-norte --locale es-MX --timezone America/Mexico_City --accent '#14532D' --neutral '#6B7280'
+```
+
+Use an empty destination. In the new project follow `SETUP.md` and run
+`pnpm project:doctor` to check local settings without printing credentials.
+The [new-project guide](docs/NEW_PROJECT.md) covers modules, public sender
+and URL flags, missing settings and live service checks.
+
+## Run the starter locally
 
 ```bash
 pnpm install
@@ -36,7 +50,7 @@ Full project setup (Supabase project, auth SMTP via Resend, deployment):
 - **Identity**: `src/config/project.ts` → `name` (used until Appearance is
   configured), plus module flags. Default surface is deliberately minimal:
   Overview + Settings; everything else ships disabled.
-- **Branding**: Settings → Appearance (persists per workspace).
+- **Branding**: Settings → General (persists per workspace).
 - **Modules**: flip a flag, add registry metadata, guard the route —
   contract in **docs/MODULES.md**.
 - **Migrations**: `supabase migration new <name>`, files in

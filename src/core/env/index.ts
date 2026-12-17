@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { projectConfig } from "../../config/project.ts"
 
 /**
  * Canonical environment layer. Builds and local UI development can run
@@ -21,7 +22,7 @@ function isPublicKey(key: string) {
   }
 }
 
-const supabaseEnvSchema = z.object({
+export const supabaseEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url({
     protocol: /^https?$/,
     error: "NEXT_PUBLIC_SUPABASE_URL must be a valid URL (https://<ref>.supabase.co)",
@@ -70,7 +71,7 @@ export function getResendKey(): string | null {
  * a domain verified in Resend — all app/auth email leaves from
  * email.attomik.co unless a project overrides it.
  */
-export const DEFAULT_APP_EMAIL_FROM = "Attomik Starter <auth@email.attomik.co>"
+export const DEFAULT_APP_EMAIL_FROM = `${projectConfig.senderName} <${projectConfig.senderEmail}>`
 
 export function getAppEmailFrom(): string {
   return process.env.APP_EMAIL_FROM?.trim() || DEFAULT_APP_EMAIL_FROM

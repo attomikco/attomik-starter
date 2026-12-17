@@ -80,7 +80,7 @@ export function TeamScreen({
             triggerStyle={{ padding: "6px 10px", fontSize: 13 }}
           />
         ) : (
-          <ToneChip tone={ROLE_TONE[m.role]} label={m.role} />
+          <ToneChip tone={ROLE_TONE[m.role]} label={ROLE_LABELS[m.role]} />
         ),
     },
     {
@@ -172,10 +172,10 @@ export function TeamScreen({
       <div style={{ background: "var(--shell)", borderRadius: "var(--r2)", padding: "16px 20px", flex: "none" }}>
         <div style={{ fontSize: 14.5, fontWeight: "var(--w-bold)" as never, letterSpacing: "-0.015em", marginBottom: 2 }}>{t("settings.team.roles.title")}</div>
         <div style={{ fontSize: 12.5, color: "var(--txt-2)", marginBottom: 10 }}>{t("settings.team.roles.body")}</div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", columnGap: 12 }}>
           {ROLES.map((r, i, arr) => (
-            <div key={r} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : undefined }}>
-              <span style={{ width: 96, flex: "none" }}><ToneChip tone={ROLE_TONE[r]} label={ROLE_LABELS[r]} /></span>
+            <div key={r} style={{ display: "grid", gridColumn: "1 / -1", gridTemplateColumns: "subgrid", alignItems: "center", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : undefined }}>
+              <span><ToneChip tone={ROLE_TONE[r]} label={ROLE_LABELS[r]} /></span>
               <span style={{ fontSize: 13, color: "var(--txt-2)" }}>{copy.roles.meanings[r]}</span>
             </div>
           ))}

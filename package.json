@@ -5,6 +5,8 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
+    "project:new": "node scripts/project/new.ts",
+    "project:doctor": "node scripts/project/doctor.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -43,6 +45,7 @@
     "eslint": "^10.10.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "smol-toml": "1.9.1",
     "typescript": "^7.0.2"
   }
 }

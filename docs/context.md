@@ -11,8 +11,8 @@ optional product functionality enabled per project through
 `src/config/project.ts`. Commercial model per project: TODO.
 
 ## Users
-Two audiences. Developers at Attomik clone the starter to begin a client
-project (docs/NEW_PROJECT.md). End users of each project sign in by magic
+Two audiences. Developers at Attomik run `pnpm project:new` to begin a client
+project and `pnpm project:doctor` to check local setup (docs/NEW_PROJECT.md). End users of each project sign in by magic
 link and belong to workspaces as owner, admin, member, or viewer
 (docs/TEAM.md). Who the end users of a given project are: per project.
 

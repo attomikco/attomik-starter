@@ -1,16 +1,12 @@
 // Relative .ts import keeps this module runnable under `node --test`.
-import { projectConfig } from "../../config/project.ts"
+import { seedsToSkinInput } from "./seeds.ts"
+import { projectConfig, type ProjectConfig } from "../../config/project.ts"
 import type { SkinInput } from "./types"
 
 /**
  * Shipped starter skins — values extracted verbatim from `SKINS` in
  * design-reference/Starter Admin.dc.html (identical copies live in each
- * part-*.dc.html file). The canonical starter ships only these generic
- * presets. A project that wants its own bootstrap brand adds a preset
- * here seeded the same way (hue + chroma from the brand's primary and
- * grey, fill lightness only when the accent is not a mid fill, the whole
- * ramp derived by the engine — see `seedsToSkinInput`) and points
- * `projectConfig.skin` at it.
+ * part-*.dc.html file). Project colours live in src/config/project.ts.
  */
 export const skins = {
   base: {
@@ -40,4 +36,9 @@ export const skinNames: Record<SkinPresetId, string> = {
  * screens' fallback, and the branding every new workspace bootstraps with.
  * Chosen per project in `src/config/project.ts`; the starter ships `base`.
  */
-export const defaultSkin: SkinInput = skins[projectConfig.skin]
+export function projectSkin(config: Pick<ProjectConfig, "skin" | "brand">): SkinInput {
+  const preset = skins[config.skin]
+  return config.brand ? seedsToSkinInput(config.brand, preset) : preset
+}
+
+export const defaultSkin = projectSkin(projectConfig)

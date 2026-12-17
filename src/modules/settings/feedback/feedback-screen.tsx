@@ -33,7 +33,6 @@ const CLAMP: CSSProperties = {
   display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
   maxWidth: "40ch", minWidth: 0, overflowWrap: "anywhere",
 }
-const ONE_LINE: CSSProperties = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }
 
 /**
  * Settings → Feedback: newest-first listing of every row filed through the
@@ -98,9 +97,9 @@ export function FeedbackScreen({ rows, resolutions, members }: { rows: FeedbackR
 
   const columns = [
     { key: "when", label: t("settings.feedback.column.when"), width: 150, mono: true, text: (r: FeedbackRow) => fmt.dateTime(r.createdAt) },
-    { key: "user", label: t("settings.feedback.column.user"), width: 200, render: (r: FeedbackRow) => <span style={ONE_LINE}>{byUser.get(r.userId)?.email ?? copy.audit.formerMember}</span> },
+    { key: "user", label: t("settings.feedback.column.user"), width: 160, text: (r: FeedbackRow) => byUser.get(r.userId)?.email ?? copy.audit.formerMember },
     { key: "type", label: t("settings.feedback.column.type"), width: 140, text: (r: FeedbackRow) => copy.feedback.types[r.type] },
-    { key: "route", label: t("settings.feedback.column.route"), width: 180, mono: true, render: (r: FeedbackRow) => <span style={ONE_LINE}>{r.route}</span> },
+    { key: "route", label: t("settings.feedback.column.route"), width: 132, mono: true, text: (r: FeedbackRow) => r.route },
     {
       key: "message", label: t("settings.feedback.column.message"), flex: true,
       render: (r: FeedbackRow) => (
@@ -118,7 +117,7 @@ export function FeedbackScreen({ rows, resolutions, members }: { rows: FeedbackR
           ),
         }
       : {
-          key: "resolution", label: t("settings.feedback.column.resolution"), width: 280,
+          key: "resolution", label: t("settings.feedback.column.resolution"), width: 184,
           render: (r: FeedbackRow) => {
             const res = resolutionOf.get(r.id)
             if (!res) return null

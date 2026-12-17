@@ -31,12 +31,10 @@ project, never per client.
   deterministic, OKLCH. Light and dark are independent peer palettes, never
   an inversion. Inputs are clamped to the documented ranges.
 - `skins` in `skins.ts` — shipped presets (`base`, `electric`, `green`),
-  values extracted verbatim from the reference. `defaultSkin` is
-  `skins[projectConfig.skin]` — the per-project choice in
-  `src/config/project.ts` that drives first paint, the auth fallback, and
-  every new workspace's bootstrap row. The canonical starter ships `base`;
-  a real project may add its own preset (seeded like the others) and point
-  `skin` at it, so new workspaces start branded.
+  values extracted verbatim from the reference. `projectSkin(projectConfig)`
+  applies optional `brand.accent` and `brand.neutral` hex seeds to the preset
+  through `seedsToSkinInput`. Set these in `src/config/project.ts`. The resulting
+  `defaultSkin` drives first paint, auth, new workspaces and email previews.
 - `skinStylesheet(input)` — serializes both themes into one stylesheet:
   light on `:root`, dark under `prefers-color-scheme` and
   `:root[data-theme="dark"]`. The root layout renders it server-side, so

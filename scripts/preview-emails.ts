@@ -8,11 +8,10 @@
 import { writeFileSync } from "node:fs"
 import { projectConfig } from "../src/config/project.ts"
 import { emailBrand } from "../src/core/branding/email.ts"
-import { skins } from "../src/core/branding/skins.ts"
+import { defaultSkin as skin } from "../src/core/branding/skins.ts"
 import { emailPalettes, emailTemplates, renderTemplate } from "../src/core/email/index.ts"
 
 const out = process.argv[2] ?? "email-previews.html"
-const skin = skins[projectConfig.skin]
 const palettes = emailPalettes({ light: emailBrand(skin, "light"), dark: emailBrand(skin, "dark") })
 
 const cards = emailTemplates.flatMap((def) =>

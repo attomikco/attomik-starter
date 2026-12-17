@@ -37,6 +37,8 @@ export interface ModuleNavigation {
 }
 
 export interface ModuleDefinition {
+  /** Omitted on implemented modules. Only the generator and doctor use this metadata. */
+  availability?: "placeholder" | "planned"
   id: ModuleId
   navigation?: ModuleNavigation
   permissions?: readonly string[]
@@ -57,6 +59,7 @@ export const moduleRegistry = {
 
   analytics: {
     id: "analytics",
+    availability: "planned",
     navigation: {
       group: "operate",
       icon: "analytics",
@@ -68,6 +71,7 @@ export const moduleRegistry = {
 
   customers: {
     id: "customers",
+    availability: "placeholder",
     navigation: {
       group: "operate",
       icon: "customers",
@@ -79,6 +83,7 @@ export const moduleRegistry = {
 
   media: {
     id: "media",
+    availability: "placeholder",
     navigation: {
       group: "configure",
       icon: "media",
@@ -88,7 +93,7 @@ export const moduleRegistry = {
     permissions: ["media.view", "media.upload", "media.delete"],
   },
   // Settings is core-adjacent but registered as a module so navigation,
-  // palette, and guards stay registry-driven. Projects keep it enabled.
+  // palette, and guards stay registry-driven. Enabled by default.
   settings: {
     id: "settings",
     navigation: {

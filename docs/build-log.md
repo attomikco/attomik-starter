@@ -86,3 +86,26 @@ Meaningful work only — not every commit. Newest last. Entry format:
   modules and the open brand editor are outside the route audit.
 - The verify workflow runs all three commands on separate runners and retains
   UI evidence. PR #1, initialization tooling and new features remain separate.
+
+## 2026-12-17 — Project generator and setup checker
+
+- Landed foundation PR #6 at `9042d6f`. PRs #4 and #5 were closed as
+  superseded. PR #1 remains separate.
+- Added `pnpm project:new` with prompts and flags, a generation manifest,
+  project-owned hex seeds and sender settings, isolated Supabase identity,
+  context and setup checklist. The doctor uses the auth renderer to detect
+  stale HTML and checks the TOML settings without printing credentials.
+- The generated Spanish project's first audit exposed overlapping team
+  roles and a clipped feedback table. Sized the role column to its content
+  and adjusted table widths. Hid the Profile shortcut without Settings.
+- Local validation passed. `pnpm verify` ran 162 tests, types, lint, build
+  and guardrails. `pnpm verify:db` passed the SQL and RLS checks.
+  `pnpm verify:ui` passed all three specs with 84 cells and no findings
+  in `e2e/screenshots/contact-sheet.html`.
+- Generated an English Overview-only project interactively and an es-MX
+  project with custom seeds, Settings and feedback via flags. Both
+  installed from the frozen lockfile and passed `pnpm verify`. The latter regenerated
+  identical auth HTML, and reported missing env values until supplied with
+  synthetic test settings. Visually checked mobile sign-in and feedback.
+- Hosted provisioning, DNS, delivery, live authentication and deployment
+  remain external steps in docs/NEW_PROJECT.md.

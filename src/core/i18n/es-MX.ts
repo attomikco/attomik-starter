@@ -1,3 +1,4 @@
+import { projectConfig } from "../../config/project.ts"
 import { countOf } from "./pluralize.ts"
 import type { ShellCopy } from "./copy"
 
@@ -242,7 +243,7 @@ export const esMX: ShellCopy = {
       resend: "Reenviar enlace",
       resendIn: (seconds) => `Reenviar en ${seconds} s`,
       tipSpam: "Revisa el spam; el remitente es",
-      tipSender: "auth@email.attomik.co",
+      tipSender: projectConfig.senderEmail,
       tipFilters: "Los filtros corporativos pueden retenerlo uno o dos minutos",
       tipDevice: "Abre el enlace en este dispositivo o la sesión no se mantendrá",
       useAnother: "Usar otro correo",

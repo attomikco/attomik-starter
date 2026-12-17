@@ -61,7 +61,7 @@ never inline strings, and never a string in a `.html` file.
 | --- | --- | --- |
 | Example | invitation | sign-in link |
 | Sent by | app code → Resend | Supabase Auth (GoTrue) → SMTP |
-| Accent / logo | the workspace's | `projectConfig.skin`, no logo |
+| Accent / logo | the workspace's | `defaultSkin` (preset and project seeds), no logo |
 | Language | workspace default locale | `projectConfig.locale` |
 
 Auth mail has no workspace: the recipient may not belong to one yet. That

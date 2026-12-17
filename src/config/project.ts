@@ -8,6 +8,10 @@ import type { Locale } from "@/core/i18n/locales"
  */
 export const projectConfig = {
   name: "Attomik Starter",
+  slug: "attomik-starter",
+  appUrl: "http://localhost:3000",
+  senderName: "Attomik Starter",
+  senderEmail: "auth@email.attomik.co",
 
   /**
    * Shell chrome language: <html lang>, search placeholder, rail group
@@ -23,14 +27,9 @@ export const projectConfig = {
    */
   timeZone: "America/New_York",
 
-  /**
-   * Bootstrap skin: first paint, auth screens, and the branding every new
-   * workspace starts with. Presets live in `src/core/branding/skins.ts`;
-   * the starter ships the generic `base`. A real project may add its own
-   * preset there and point this at it. Workspaces re-brand from
-   * Settings → Appearance either way.
-   */
+  // Optional hex seeds override the preset colours via the shared skin engine.
   skin: "base",
+  brand: null,
 
   modules: {
     overview: true,
@@ -61,7 +60,12 @@ export const projectConfig = {
 export type ModuleId = keyof typeof projectConfig.modules
 export type FeatureId = keyof typeof projectConfig.features
 
-interface ProjectConfig {
+export interface ProjectConfig {
+  slug: string
+  appUrl: string
+  senderName: string
+  senderEmail: string
+  brand: { accent: string; neutral: string } | null
   name: string
   locale: Locale
   timeZone: string

@@ -61,3 +61,15 @@ database connection could also test the wrong schema. The browser suite
 already includes the full UI audit, so one run covers both.
 **Consequences.** Local runs need Docker and free verification ports.
 CI publishes the audit contact sheet and screenshots for seven days.
+
+## 2026-12-17 — Keep generated configuration in the existing project layer
+
+**Decision.** Store public brand seeds and sender identity in
+`src/config/project.ts`. Keep module enablement there and describe
+unavailable modules in the registry. Record the initial selection and
+starter revision separately in `attomik.json` for upgrades.
+**Why.** Initial rendering, workspace bootstrap, sign-in guidance and email
+need the same identity. The doctor can compare Supabase files against it.
+**Consequences.** A generated project can change brand inputs without
+editing shared presets. Regenerate auth mail after brand or locale edits.
+The doctor runs offline and makes no claims about live services.
