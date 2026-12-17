@@ -23,7 +23,7 @@ jobs:
       matrix:
         command: [verify, 'verify:db', 'verify:ui']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4 # packageManager in package.json
