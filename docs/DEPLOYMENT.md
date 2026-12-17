@@ -10,6 +10,24 @@
   - `APP_EMAIL_FROM` (server-only)
   Never add a service-role key — the app does not use one.
 
+## Production configuration safeguard
+
+Set both public Supabase variables before building production or preview
+deployments. After disabled routes are blocked, the production proxy returns
+HTTP 503 with `Cache-Control: no-store` if the URL or key fails local validation.
+It checks HTTP(S) and publishable key or legacy anon JWT format. Supabase
+itself verifies credentials. Local UI development can still run unconfigured.
+
+## Repository quality gates
+
+The [verify workflow](../.github/workflows/verify.yml) requires all three
+[verification commands](../README.md#verification), including lint, SQL
+tests, the RLS guardrail and browser audit. It uses a read-only repository
+token and disposable local data. Dependabot proposes weekly package and
+GitHub Actions updates through [its configuration](../.github/dependabot.yml).
+To enforce merge restrictions in a clone, select `verify`, `verify:db` and
+`verify:ui` as required status checks in GitHub branch protection.
+
 ## Supabase production config
 
 - `supabase/config.toml`: set `site_url` to the production URL and include

@@ -1,21 +1,33 @@
 import { z } from "zod"
 
 /**
- * Canonical environment layer. Validation is lazy: the app builds and runs
- * without Supabase credentials, and fails with a clear message the moment
- * Supabase functionality is actually invoked.
+ * Canonical environment layer. Builds and local UI development can run
+ * without credentials. The production proxy refuses unconfigured requests.
  *
  * NEXT_PUBLIC_* values are inlined into the browser bundle at build time,
  * so they must be referenced as literal `process.env.NEXT_PUBLIC_...`
  * expressions — never via dynamic lookup.
  */
 
+// Shape check only. Supabase verifies the actual credential. Older local
+// stacks use the anon JWT instead of an sb_publishable_ key.
+function isPublicKey(key: string) {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) return false
+  try {
+    return JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role === "anon"
+  } catch {
+    return false
+  }
+}
+
 const supabaseEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url({
+    protocol: /^https?$/,
     error: "NEXT_PUBLIC_SUPABASE_URL must be a valid URL (https://<ref>.supabase.co)",
   }),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1, {
-    error: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().refine(isPublicKey, {
+    error: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a publishable key or anon JWT",
   }),
 })
 

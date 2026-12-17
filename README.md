@@ -48,6 +48,29 @@ Full project setup (Supabase project, auth SMTP via Resend, deployment):
 `pnpm dev` · `pnpm build` · `pnpm start` · `pnpm test` (node runner) ·
 `pnpm typecheck`
 
+## Verification
+
+Use Node 24 and pnpm 10.33.0 (pinned in `package.json`). Install with
+`pnpm install --frozen-lockfile`. The [verify workflow](.github/workflows/verify.yml)
+runs all three commands as blocking jobs on pull requests and pushes to main.
+
+| Command | What must pass |
+| --- | --- |
+| `pnpm verify` | Next route types, TypeScript, ESLint including i18n and admin imports, unit and static UI tests, production build, tracked-file secret scan |
+| `pnpm verify:db` | Fresh migrations and local reset, SQL policy and grant tests, public-table RLS check |
+| `pnpm verify:ui` | Production build and Playwright with real local sign-in, 390px mobile overflow check and full light/dark [UI audit](docs/UI_AUDIT.md) |
+
+The last two commands need Docker and Supabase CLI **2.118.0** on PATH.
+Install Chromium once with `pnpm exec playwright install chromium` (add
+`--with-deps` on Linux). Run the commands sequentially in a checkout.
+Each database-backed command creates and removes its own [local stack](docs/SUPABASE.md#tests).
+No linked project, hosted credentials or local env file is required.
+Add `--verbose` to see successful step output.
+
+Codex starts at [AGENTS.md](AGENTS.md). Claude Code starts at [CLAUDE.md](CLAUDE.md).
+Both follow [the agent contract](ai/AGENT_CONTRACT.md) and update the
+[backlog](docs/tasks.md) and [build log](docs/build-log.md).
+
 ## Documentation
 
 | Doc | Covers |
@@ -58,7 +81,7 @@ Full project setup (Supabase project, auth SMTP via Resend, deployment):
 | docs/MODULES.md | module extension contract |
 | docs/SUPABASE.md · AUTH · WORKSPACES · TEAM · AUDIT | backend systems |
 | docs/BRANDING.md · DATA.md · SHELL.md | UI systems |
-| docs/ROADMAP.md | recorded architectural follow-ups (not yet built) |
+| docs/context.md · decisions.md · tasks.md | project facts, decisions and backlog |
 
 `/design-reference` is the visual blueprint inventory for future modules —
 read-only, never production runtime. Dev review tools live under `/dev/*`

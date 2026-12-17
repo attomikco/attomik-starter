@@ -60,8 +60,8 @@ Follow in order; each step ends with a check.
 3. **Environment**: `cp .env.example .env.local`, then fill in:
    - `NEXT_PUBLIC_SUPABASE_URL` — the project URL
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the current
-     `sb_publishable_...` key from Settings → API Keys (not the legacy
-     "anon" JWT; the starter expects the new key format)
+     `sb_publishable_...` key from Settings → API Keys. Verification also
+     accepts local stacks that supply a legacy anon JWT.
 
    `.env.local` is git-ignored — real values never get committed.
 
@@ -82,8 +82,8 @@ Follow in order; each step ends with a check.
    table has explicit Data API grants (docs/SUPABASE.md, Table grants).
 
    Once local and remote migration versions match, optionally run
-   `pnpm hooks:install` to turn on the pre-push guard that refuses a push
-   while a migration is unapplied (docs/SUPABASE.md).
+   `git config hooks.checkMigrations true` to turn on the pre-push guard
+   that refuses a push while a migration is unapplied (docs/SUPABASE.md).
 
 6. **Resend credentials**: verify the project's sending domain in Resend,
    then create **two sending-only API keys** restricted to it:

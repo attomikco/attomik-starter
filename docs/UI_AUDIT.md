@@ -1,5 +1,13 @@
 # UI audit
 
+Run `pnpm verify:ui` before committing UI work. It provisions its own local
+stack and runs `pnpm e2e`, which includes the entire audit spec once.
+Route and width filters are cleared for verification. In CI download the
+`ui-audit` artifact within seven days and open `contact-sheet.html` next to
+its `audit/` folder. See [setup](../README.md#verification).
+
+## Focused audit on an existing local stack
+
 `pnpm ui:audit` is the measurable half of docs/UI_STANDARDS.md. It runs the
 Playwright audit spec (`e2e/ui-audit.spec.ts`) against the LOCAL Supabase
 stack, exactly like `pnpm e2e` (docs/SUPABASE.md, "End-to-end tests"):
