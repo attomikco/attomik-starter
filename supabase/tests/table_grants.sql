@@ -55,7 +55,12 @@ select pg_temp.check(not has_function_privilege('authenticated', 'private.expose
   and not has_function_privilege('anon', 'private.expose_table(regclass)', 'execute'), 'authenticated and anon cannot execute expose_table()');
 
 -- 4. Self-check: this test would fail on a table that forgot the call.
+-- Supabase versions/settings differ in whether new public tables are
+-- automatically granted to Data API roles. Explicitly revoke permissions
+-- here to exercise the missing-grant detector on BOTH kinds of local stack.
+-- This probe exists only in the transaction and is rolled back below.
 create table public._grants_probe (id int);
+revoke all on table public._grants_probe from anon, authenticated, service_role, public;
 select pg_temp.check(exists (select 1 from pg_temp.missing_grants() where rel = 'public._grants_probe'), 'self-check: a table without grants is detected');
 
 do $$

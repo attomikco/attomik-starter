@@ -12,8 +12,9 @@ NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Validation is lazy: the app builds without credentials and throws a clear
-error when Supabase is actually invoked.
+Builds and local UI development work without credentials. The production
+proxy [returns 503](DEPLOYMENT.md#production-configuration-safeguard) on
+missing or malformed configuration before attempting session refresh.
 
 ## Browser usage
 
@@ -108,8 +109,24 @@ projects with the old implicit grants are unaffected.
 `supabase/tests/table_grants.sql` fails on any public table or view the roles
 cannot use, and checks its own detection with a probe table. Run it on a FRESH
 local stack (an old hosted project's implicit grants would hide a missing call).
+The local setting `[api] auto_expose_new_tables = false` keeps implicit
+grants from masking migration mistakes. The transaction explicitly revokes
+privileges on its probe so the detector itself can be tested on older stacks.
+The key only shapes the local database. `supabase config push` does not send it.
 
 ## Tests
+
+Use `pnpm verify:db` for SQL and catalog checks, then `pnpm verify:ui` for
+Playwright. See [prerequisites](../README.md#verification). Each run copies
+the Supabase project into a temporary directory without link metadata, assigns
+a random project ID, disables SMTP, starts the stack and resets only that
+local database. Keep ports 58320–58322 free and port 3010 free for Playwright.
+The runner uses the temporary stack's status output for database and browser
+credentials and stops that project with `--no-backup` on exit. If interrupted
+before cleanup, use `supabase stop --project-id <printed-verify-id> --no-backup`
+for that temporary project only.
+
+### Individual SQL tests on an existing local stack
 
 `supabase/tests/*.sql` are plain-SQL RLS assertions (no pgTAP), each one
 transaction that rolls back. They act as the real `authenticated` role via
@@ -177,11 +194,11 @@ unreachable. Turn it on once per clone, after linking your own project and
 pushing (so local and remote versions match):
 
 ```sh
-pnpm hooks:install
+git config hooks.checkMigrations true
 ```
 
-It is not wired into `prepare` on purpose: it compares versions, so it is
-only meaningful once the project's history is in sync.
+Installation already sets the hooks path via `prepare`. Typecheck and
+unit tests always run before push. Only the linked comparison is opt-in.
 
 ## Diagnostics
 

@@ -33,8 +33,10 @@ supabase/               config.toml (auth as code) + migrations
 
 ## Core flows
 
-- **Request**: proxy refreshes the Supabase session (getClaims) and
-  redirects signed-out navigations; (app) layout re-verifies, resolves the
+- **Request**: production blocks disabled and dev routes, then returns 503
+  for missing or malformed Supabase configuration. Otherwise the proxy
+  refreshes the Supabase session (`getClaims`) and redirects signed-out
+  navigations. The (app) layout re-verifies identity, resolves the
   workspace (bootstrap on first sign-in), and injects the workspace skin
   stylesheet server-first.
 - **Theme**: preference (light|dark|system) → resolved theme via one pure
@@ -53,8 +55,9 @@ Settings is a core-adjacent module registered like any other:
 
 | Route | Owns | Who edits |
 | --- | --- | --- |
-| `/settings/general` | workspace name, default language | owner, admin |
-| `/settings/appearance` | logos, favicon, colours, type, shape, default appearance | owner, admin |
+| `/settings/profile` | personal profile | current user |
+| `/settings/general` | workspace name, regional defaults, branding and appearance | owner, admin |
+| `/settings/feedback` | feedback inbox when enabled | owner, admin |
 | `/settings/team` | members, roles, invitations | owner, admin (viewers read) |
 | `/settings/emails` | every transactional email, previewed as sent | owner, admin (read-only) |
 | `/settings/activity` | audit log | members |

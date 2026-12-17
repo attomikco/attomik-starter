@@ -1,0 +1,51 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [verify, 'verify:db', 'verify:ui']
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4 # packageManager in package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        if: matrix.command != 'verify'
+        with:
+          version: 2.118.0
+      - if: matrix.command == 'verify:ui'
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm ${{ matrix.command }} --verbose
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.command == 'verify:ui'
+        with:
+          name: ui-audit
+          path: |
+            e2e/screenshots/audit/
+            e2e/screenshots/contact-sheet.html
+            e2e/screenshots/audit-report.json
+          if-no-files-found: error
+          retention-days: 7
